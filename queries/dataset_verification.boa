@@ -1,0 +1,20 @@
+p: Project = input;
+revisoes: output sum of int;
+com_fix:  output sum of int;
+metodos:  output sum of int;
+nos_cfg:  output sum of int;
+
+FIX := `(bug|fix|patch|issue|error|vulnerab|cve-|npe|overflow|security)`;
+
+visit(p, visitor {
+    before rev: Revision -> {
+        revisoes << 1;
+        if (def(rev.log) && match(FIX, lowercase(rev.log)))
+            com_fix << 1;
+    }
+    before m: Method -> {
+        metodos << 1;
+        if (len(m.statements) > 0)
+            nos_cfg << len(getcfg(m).nodes);
+    }
+});
