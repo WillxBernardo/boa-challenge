@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent
 QUERIES_DIR = ROOT / "queries"
 OUTPUT_DIR = ROOT / "data" / "raw"
 
+# boa-api 0.1.14 still defaults to boa.cs.iastate.edu, which no longer responds.
+BOA_ENDPOINT = "https://boalang.org/boa/?q=boa/api"
+
 # Boa lists the full version of a dataset without a suffix.
 TIER_SUFFIX = {"small": " (small)", "medium": " (medium)", "full": ""}
 
@@ -257,11 +260,11 @@ def select_pending(jobs, force):
 
 def connect():
     user, password = read_credentials()
-    client = BoaClient()
+    client = BoaClient(endpoint=BOA_ENDPOINT)
     try:
         client.login(user, password)
     except Exception as error:
-        raise ConfigError(f"could not log in to Boa: {describe(error)}") from error
+        raise ConfigError(f"could not log in to Boa at {BOA_ENDPOINT}: {describe(error)}") from error
     return client
 
 
