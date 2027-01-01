@@ -151,17 +151,64 @@ To repeat Phase 0:
 3. Submit the contents of `queries/dataset_verification.boa`.
 4. Compare the compilation and execution status with the table of results in Section 2.1.
 
-To repeat Phase 1, Part A:
+This phase is repeated by hand because its jobs are expected to fail. The remaining queries are executed by a script.
 
-1. Select the full version, listed as `2019 October/GitHub`.
-2. Submit the contents of `queries/ranking_projects.boa`.
-3. Save the output as `data/raw/01_ranking_full.txt` and compare its totals with Section 3.1.
+### 5.1 Running the queries
+
+Python 3.10 or later is recommended. From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env    # then fill in BOA_USER and BOA_PASSWORD
+python scripts/run_jobs.py
+```
+
+The credentials can also be set directly as environment variables, which take precedence over `.env`. The `.env` file is ignored by git and must not be committed.
+
+The script submits the jobs listed in [`jobs.yaml`](jobs.yaml) to Boa in order. Each job starts only after the previous one has ended, and its output is saved in `data/raw/`. The totals from the ranking job can be compared with Section 3.1.
+
+| Situation | Behavior |
+| --- | --- |
+| The output file already exists | The job is skipped with a warning. Use `--force` to run all enabled jobs again |
+| A job fails to compile or execute | The error is logged and the script stops. Use `--keep-going` to continue with the next job |
+| Contact with Boa is lost during a job | The script always stops, because the job may still be running on the cluster |
+| The script is interrupted with Ctrl+C | The script asks Boa to stop the current job |
+
+### 5.2 Adding a query
+
+Save the `.boa` file in `queries/` and add an entry to `jobs.yaml`:
+
+```yaml
+  - name: ranking
+    query: queries/ranking_projects.boa
+    dataset: 2019 October/GitHub
+    tier: full
+    output: data/raw/01_ranking_full.txt
+    enabled: true
+```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Short unique identifier |
+| `query` | Path to the query, inside `queries/` |
+| `dataset` | Dataset name as shown on Boa, without the size suffix |
+| `tier` | `small`, `medium` or `full` |
+| `output` | Path of the output file, inside `data/raw/` |
+| `enabled` | `false` keeps the job listed without running it |
+
+### 5.3 Dependency between queries
+
+The script submits each query exactly as written. Query 2 will depend on the output of Query 1: the URLs of the top-ranked projects must be inserted into its source before it is submitted. This preparation step is not implemented yet. Until it is, the Query 2 job should remain disabled in `jobs.yaml` while its project list is being prepared.
 
 ## 6. Repository structure
 
 | Path | Contents |
 | --- | --- |
+| `jobs.yaml` | Ordered list of Boa jobs to run |
 | `queries/` | Boa queries |
+| `scripts/` | Script that runs the Boa jobs |
 | `data/raw/` | Outputs downloaded from Boa (not versioned because of their size) |
 | `analysis/` | Python analysis scripts |
 | `screenshots/` | Evidence from each phase |

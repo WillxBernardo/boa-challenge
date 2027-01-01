@@ -1,0 +1,16 @@
+# Boa jobs, executed one at a time in the order listed.
+#
+# name:    short unique identifier
+# query:   path to the .boa file, inside queries/
+# dataset: dataset name as shown on Boa, without the size suffix
+# tier:    small | medium | full
+# output:  path of the downloaded output, inside data/raw/
+# enabled: set to false to keep a job listed without running it
+
+jobs:
+  - name: ranking
+    query: queries/ranking_projects.boa
+    dataset: 2019 October/GitHub
+    tier: full
+    output: data/raw/01_ranking_full.txt
+    enabled: true
