@@ -1,0 +1,14 @@
+p: Project = input;
+count_revisions: output sum[string] of int;
+count_fix: output sum[string] of int;
+
+FIX := `\b(bug|fix|patch|issue|error|vulnerab|cve-|npe|overflow|security|buffer|inject|lint)`;
+
+visit(p, visitor {
+    before node: Revision -> {
+        count_revisions[p.project_url] << 1;
+        if (def(node.log) && match(FIX, lowercase(node.log)))
+            count_fix[p.project_url] << 1;
+        stop;
+    }
+});
