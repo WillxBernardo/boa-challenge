@@ -169,7 +169,9 @@ The credentials can also be set directly as environment variables, which take pr
 
 The script submits the jobs listed in [`jobs.yaml`](jobs.yaml) to Boa in order. Each job starts only after the previous one has ended, and its output is saved in `data/raw/`. The totals from the ranking job can be compared with Section 3.1.
 
-The script connects to the API at `boalang.org`. The default address in `boa-api` 0.1.14, `boa.cs.iastate.edu`, was unreachable when the script was tested.
+The script connects to the API at `boalang.org`. The default address in `boa-api` 0.1.14, `boa.cs.iastate.edu`, was unreachable when the script was tested. Each download is checked against the output size reported by Boa.
+
+Boa does not keep full outputs indefinitely: for some older jobs, only the first 64 KB remain available. Downloaded outputs should therefore be backed up.
 
 | Situation | Behavior |
 | --- | --- |

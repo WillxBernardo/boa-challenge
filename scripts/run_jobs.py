@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 from boaapi.boa_client import BoaClient
 from boaapi.status import CompilerStatus, ExecutionStatus
-from boaapi.util import BoaException
+from boaapi.util import BoaException, fetch_url
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES_DIR = ROOT / "queries"
@@ -26,6 +26,7 @@ OUTPUT_DIR = ROOT / "data" / "raw"
 
 # boa-api 0.1.14 still defaults to boa.cs.iastate.edu, which no longer responds.
 BOA_ENDPOINT = "https://boalang.org/boa/?q=boa/api"
+JOB_PAGE = "https://boalang.org/boa/?q=boa/job/{}"
 
 # Boa lists the full version of a dataset without a suffix.
 TIER_SUFFIX = {"small": " (small)", "medium": " (medium)", "full": ""}
@@ -184,26 +185,41 @@ def check_result(handle):
             errors = f"details unavailable: {describe(error)}"
         raise JobFailed(f"compilation failed: {errors}")
     if handle.exec_status is not ExecutionStatus.FINISHED:
-        try:
-            where = handle.get_url()
-        except Exception:
-            where = f"job {handle.id} on the Boa website"
-        raise JobFailed(f"execution failed; see {where}")
+        raise JobFailed(f"execution failed; see {JOB_PAGE.format(handle.id)}")
+
+
+def fetch_output(handle):
+    """Return the output as bytes, checked against the size reported by Boa.
+
+    JobHandle.output() is not used because the server's job.output method now
+    requires a second argument, which boa-api 0.1.14 does not send. The value
+    of that argument does not affect the result.
+    """
+    server = handle.client.server
+    expected = int(server.job.outputsize(handle.id))
+    if expected == 0:
+        raise JobFailed("the output is empty")
+    # When the file is unavailable, Boa returns a message instead of a URL,
+    # and fetch_url raises a BoaException containing that message.
+    content = fetch_url(server.job.output(handle.id, ""))
+    if len(content) != expected:
+        raise JobFailed(f"incomplete download: got {len(content)} of {expected} bytes")
+    return content
 
 
 def download(handle, path):
     """Save the output; the final file only appears once it is complete."""
     try:
-        text = handle.output()
+        content = fetch_output(handle)
+    except JobFailed as error:
+        raise JobFailed(f"{error} (Boa job {handle.id})") from error
     except Exception as error:
-        raise JobFailed(f"could not download the output: {describe(error)}") from error
-    if not text.strip():
-        raise JobFailed("the output is empty")
-    if text.lstrip()[:15].lower().startswith(("<!doctype", "<html")):
-        raise JobFailed("the server returned a web page instead of the output")
+        raise JobFailed(
+            f"could not download the output of Boa job {handle.id}: {describe(error)}"
+        ) from error
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
-    partial.write_text(text, encoding="utf-8")
+    partial.write_bytes(content)
     partial.replace(path)
 
 
