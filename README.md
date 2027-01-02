@@ -173,9 +173,17 @@ The script connects to the API at `boalang.org`. The default address in `boa-api
 
 Boa does not keep full outputs indefinitely: for some older jobs, only the first 64 KB remain available. Downloaded outputs should therefore be backed up.
 
+To run specific jobs, pass their names from the manifest. Adding `--force` runs them again without affecting the others:
+
+```bash
+python scripts/run_jobs.py --only ranking --force
+```
+
+Jobs selected with `--only` still run in manifest order, and disabled jobs are still skipped.
+
 | Situation | Behavior |
 | --- | --- |
-| The output file already exists | The job is skipped with a warning. Use `--force` to run all enabled jobs again |
+| The output file already exists | The job is skipped with a warning. Use `--force` to run the enabled jobs again |
 | A job fails to compile or execute | The error is logged and the script stops. Use `--keep-going` to continue with the next job |
 | Contact with Boa is lost during a job | The script always stops, because the job may still be running on the cluster |
 | The script is interrupted with Ctrl+C | The script asks Boa to stop the current job |

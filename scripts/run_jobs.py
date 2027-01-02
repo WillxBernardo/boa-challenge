@@ -259,6 +259,19 @@ def run_job(client, job, datasets):
     )
 
 
+def filter_by_name(jobs, names):
+    """Keep only the named jobs, in manifest order; no names means all jobs."""
+    if not names:
+        return jobs
+    known = [job.name for job in jobs]
+    unknown = [name for name in names if name not in known]
+    if unknown:
+        raise ConfigError(
+            f"unknown job(s): {', '.join(unknown)}. Available: {', '.join(known)}"
+        )
+    return [job for job in jobs if job.name in names]
+
+
 def select_pending(jobs, force):
     pending = []
     for job in jobs:
@@ -306,6 +319,8 @@ def run_all(client, jobs, keep_going):
 def parse_args():
     parser = argparse.ArgumentParser(description="Run the Boa jobs listed in the manifest.")
     parser.add_argument("--manifest", type=Path, default=ROOT / "jobs.yaml")
+    parser.add_argument("--only", nargs="+", metavar="NAME",
+                        help="run only the jobs with these names")
     parser.add_argument("--force", action="store_true",
                         help="run jobs even if their output already exists")
     parser.add_argument("--keep-going", action="store_true",
@@ -321,7 +336,8 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     try:
-        pending = select_pending(load_manifest(args.manifest), args.force)
+        jobs = filter_by_name(load_manifest(args.manifest), args.only)
+        pending = select_pending(jobs, args.force)
         if not pending:
             log.info("nothing to run")
             return 0
