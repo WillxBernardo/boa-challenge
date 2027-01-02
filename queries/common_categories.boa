@@ -5,27 +5,25 @@ count_fix:       output sum[string] of int;
 categories:      output sum[string] of int;
 coverage:        output sum[string] of int;
 
-FIX := `\b(bug|fix|patch|issue|error|vulnerab|cve-|npe|overflow|security|buffer|inject|lint)`;
-
 visit(p, visitor {
     before node: Revision -> {
         count_revisions[p.project_url] << 1;
         if (def(node.log)) {
             msg := lowercase(node.log);
-            if (match(FIX, msg)) {
+            if (isfixingrevision(node.log)) {
                 count_fix[p.project_url] << 1;
                 matched := false;
-                if (match(`\b(cve-|vulnerab|security|exploit|xss|csrf)`, msg))      { categories["security"] << 1;        matched = true; }
-                if (match(`\b(sqli|sql inject|command inject|code inject)`, msg))   { categories["injection"] << 1;       matched = true; }
-                if (match(`\b(overflow|buffer overflow)`, msg))                     { categories["buffer_overflow"] << 1; matched = true; }
-                if (match(`\b(npe|nullpointer|null pointer|null check)`, msg))      { categories["null_pointer"] << 1;    matched = true; }
-                if (match(`\b(memory leak|leak|out of memory|oom)`, msg))           { categories["memory_leak"] << 1;     matched = true; }
-                if (match(`\b(crash|exception)`, msg))                              { categories["crash_exception"] << 1; matched = true; }
-                if (match(`\b(race|deadlock|concurren|thread)`, msg))               { categories["concurrency"] << 1;     matched = true; }
-                if (match(`\b(lint|typo|whitespace|indent|reformat|formatting)`, msg)) { categories["lint_style"] << 1;   matched = true; }
-                if (match(`\b(performance|slow|timeout|latency)`, msg))             { categories["performance"] << 1;     matched = true; }
-                if (matched) coverage["categorized"] << 1;
-                else         coverage["uncategorized"] << 1;
+                if (match(`\b(npe|nullpointer|null pointer|null check)`, msg))        { categories["CWE-476 null pointer deref"] << 1; matched = true; }
+                if (match(`\b(overflow|buffer overflow)`, msg))                       { categories["CWE-119/120 buffer overflow"] << 1; matched = true; }
+                if (match(`\b(sqli|sql inject|command inject|code inject)`, msg))     { categories["CWE-89/94 injection"] << 1; matched = true; }
+                if (match(`\b(xss|cross-site|csrf)`, msg))                            { categories["CWE-79/352 xss/csrf"] << 1; matched = true; }
+                if (match(`\b(memory leak|leak|out of memory|oom)`, msg))             { categories["CWE-401 memory leak"] << 1; matched = true; }
+                if (match(`\b(race|deadlock|concurren|thread)`, msg))                 { categories["CWE-362 race condition"] << 1; matched = true; }
+                if (match(`\b(crash|exception)`, msg))                                { categories["CWE-248 uncaught exception"] << 1; matched = true; }
+                if (match(`\b(performance|slow|timeout|latency)`, msg))               { categories["CWE-400 resource consumption"] << 1; matched = true; }
+                if (match(`\b(cve-|vulnerab|security|exploit)`, msg))                 { categories["security (umbrella)"] << 1; matched = true; }
+                if (match(`\b(lint|typo|whitespace|indent|reformat|formatting)`, msg)){ categories["code quality (non-CWE)"] << 1; matched = true; }
+                if (matched) coverage["categorized"] << 1; else coverage["uncategorized"] << 1;
             }
         }
         stop;

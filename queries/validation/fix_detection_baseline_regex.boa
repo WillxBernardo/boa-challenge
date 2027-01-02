@@ -1,3 +1,7 @@
+# Validation only: this query is NOT the method used to detect fixing commits.
+# The method is isfixingrevision, in queries/common_categories.boa.
+# It reproduces the keyword baseline of the comparison in RESULTS.md.
+
 p: Project = input;
 count_revisions: output sum[string] of int;
 count_fix: output sum[string] of int;

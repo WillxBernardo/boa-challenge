@@ -1,0 +1,11 @@
+project_url,description,topics,languages,language_count,created_year,first_commit_year,last_commit_year
+https://github.com/mdoninger/org.eclipse.mylyn.tasks,,,Java,1,2011,2005,2012
+https://github.com/aldaris/opensso,The full OpenSSO repository with history from the very beginning,,ASP; Awk; C; C#; C++; Haskell; Java; JavaScript; Logos; Objective-C; PHP; Perl; Racket; Ruby; Shell; Visual Basic; XSLT,17,2012,2005,2010
+https://github.com/spingel/org.eclipse.mylyn.tasks,,,Java,1,2011,2005,2011
+https://github.com/gluster/glusterfs,Gluster Filesystem - (this is only a public mirror),,C; C++; Emacs Lisp; Java; Logos; Objective-C; Perl; Python; Scheme; Shell; VimL,11,2011,2009,2014
+https://github.com/lpabon/glusterfs,GlusterFS Clone,,C; C++; Emacs Lisp; Java; Logos; Objective-C; Perl; Python; Ruby; Scheme; Shell; VimL,12,2013,2009,2014
+https://github.com/vbellur/glusterfs-objcount,,,C; C++; Emacs Lisp; Java; Logos; Objective-C; Perl; Python; Scheme; Shell; VimL,11,2013,2009,2013
+https://github.com/AsherBond/snap-shot-glusterfs,"Checkout -branch (devel) (yet to be created) 1. Preferred way: a. Clone/fork this repo to your account in forge b. Clone your repo to your local machine c. Checkout branch devel (yet to be created) d. Work, test and commit your changes e. Push the changes to your repo f. send pull request  Non-preferred way: a. Clone this repo to your local machine b. Checkout branch devel (yet to be created) c. Work, test and commit your changes d. Send a mail with formatted patch to be reviewed. Periodically (fortnightly) rebase the branches. From https://forge.gluster.org/+snap-shot/glusterfs-core/snap-shot-glusterfs -> git://forge.gluster.org/+snap-shot/glusterfs-core/snap-shot-glusterfs.git",,C; C++; Emacs Lisp; Java; Logos; Objective-C; Perl; Python; Scheme; Shell; VimL,11,2013,2009,2013
+https://github.com/eclipse/eclipse.jdt.debug,Java development tools debug project repository (eclipse.jdt.debug),,Java,1,2011,2001,2014
+https://github.com/dava/dava.framework,Cross platform game development framework,,Ada; Assembly; C; C#; C++; CLIPS; CSS; FORTRAN; Java; JavaScript; Lua; Matlab; Objective-C; Pascal; Perl; Prolog; Python; Ruby; Shell; Smalltalk; Visual Basic; XSLT,22,2011,2011,2014
+https://github.com/eclipse/orion.client,e4 project repository (orion.client),,CSS; Java; JavaScript; Shell,4,2011,2011,2014

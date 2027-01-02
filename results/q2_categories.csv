@@ -1,10 +1,11 @@
 category,fix_commits,share_of_fixes
-crash_exception,168064,0.0334
-lint_style,152876,0.0304
-null_pointer,139234,0.0277
-concurrency,99047,0.0197
-security,63118,0.0126
-performance,55255,0.0110
-memory_leak,43656,0.0087
-buffer_overflow,20264,0.0040
-injection,3892,0.0008
+CWE-248 uncaught exception,161124,0.0351
+code quality (non-CWE),144446,0.0315
+CWE-476 null pointer deref,114383,0.0249
+CWE-362 race condition,92736,0.0202
+CWE-400 resource consumption,48807,0.0106
+CWE-401 memory leak,42627,0.0093
+security (umbrella),21854,0.0048
+CWE-119/120 buffer overflow,11699,0.0025
+CWE-89/94 injection,3334,0.0007
+CWE-79/352 xss/csrf,1379,0.0003

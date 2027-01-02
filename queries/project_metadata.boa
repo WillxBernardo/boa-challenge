@@ -1,0 +1,23 @@
+p: Project = input;
+
+description:     output collection[string] of string;
+language:        output collection[string] of string;
+topic:           output collection[string] of string;
+created_year:    output collection[string] of int;
+commits_by_year: output sum[string][int] of int;
+
+TOP := `^https://github\.com/(mdoninger/org\.eclipse\.mylyn\.tasks|aldaris/opensso|spingel/org\.eclipse\.mylyn\.tasks|gluster/glusterfs|lpabon/glusterfs|vbellur/glusterfs-objcount|AsherBond/snap-shot-glusterfs|eclipse/eclipse\.jdt\.debug|dava/dava\.framework|eclipse/orion\.client)$`;
+
+if (match(TOP, p.project_url)) {
+    if (def(p.description)) description[p.project_url] << p.description;
+    if (def(p.created_date)) created_year[p.project_url] << yearof(p.created_date);
+    foreach (i: int; def(p.programming_languages[i])) language[p.project_url] << p.programming_languages[i];
+    foreach (i: int; def(p.topics[i])) topic[p.project_url] << p.topics[i];
+
+    visit(p, visitor {
+        before node: Revision -> {
+            commits_by_year[p.project_url][yearof(node.commit_date)] << 1;
+            stop;
+        }
+    });
+}

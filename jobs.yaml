@@ -8,16 +8,24 @@
 # enabled: set to false to keep a job listed without running it
 
 jobs:
-  - name: ranking
-    query: queries/ranking_projects.boa
-    dataset: 2019 October/GitHub
-    tier: full
-    output: data/raw/01_ranking_full.txt
-    enabled: true
-
   - name: common_categories
     query: queries/common_categories.boa
     dataset: 2019 October/GitHub
     tier: full
-    output: data/raw/02_common_categories.txt
+    output: data/raw/01_common_categories.txt
     enabled: true
+
+  - name: project_metadata
+    query: queries/project_metadata.boa
+    dataset: 2019 October/GitHub
+    tier: full
+    output: data/raw/02_project_metadata.txt
+    enabled: true
+
+  # Validation only: baseline for the comparison in RESULTS.md, not a detection method.
+  - name: fix_detection_baseline
+    query: queries/validation/fix_detection_baseline_regex.boa
+    dataset: 2019 October/GitHub
+    tier: full
+    output: data/raw/03_fix_detection_baseline_regex.txt
+    enabled: false
