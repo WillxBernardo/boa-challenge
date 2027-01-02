@@ -2,7 +2,7 @@
 
 This repository documents a study of commits that fix bugs, vulnerabilities and issues in open-source Java projects. The data is mined with [Boa](https://boalang.org), a language and infrastructure for analyzing software repositories at scale. This document records the methodology, the decisions behind it, the evidence collected and the known limitations. It is updated as each phase is completed.
 
-**Current status:** Phase 0 (dataset selection) and Phase 1 (commit counts per project and problem categories) are complete.
+**Current status:** Phase 0 (dataset selection) and Phase 1 (commit counts per project and problem categories) are complete. The answers to RQ1 and RQ5 are in [`RESULTS.md`](RESULTS.md).
 
 | Phase | Description | Status |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ Python scripts will assemble the final dataset, answer the research questions an
 
 The output was checked for consistency: every line was parsed, no project is duplicated within a counter, and no project has more fixing commits than total commits.
 
-The top 10 is not reported yet because the raw ranking appears to contain several copies of the same software. For example, four of its first ten entries are GlusterFS repositories and two are Mylyn Tasks repositories, with similar counts. Forks and mirrors need to be handled before RQ1 is answered.
+The top 10 projects, by number and by share of fixing commits, are reported in [`RESULTS.md`](RESULTS.md). Repositories are ranked individually, so copies of the same software are not merged. For example, four of the first ten entries by number of fixes are GlusterFS repositories and two are Mylyn Tasks repositories, with similar counts.
 
 ### 3.2 Problem categories (Phase 1, Part B)
 
@@ -211,6 +211,14 @@ Jobs selected with `--only` still run in manifest order, and disabled jobs are s
 | Contact with Boa is lost during a job | The script always stops, because the job may still be running on the cluster |
 | The script is interrupted with Ctrl+C | The script asks Boa to stop the current job |
 
+To generate the tables, the figures and `RESULTS.md` from the output of Query 1:
+
+```bash
+python analysis/analyze_phase1.py --input data/raw/02_common_categories.txt
+```
+
+The ranking by share includes only projects with at least 50 commits, which can be changed with `--min-commits`. The interpretations in `RESULTS.md` are written by hand and kept when the script runs again, so they must be reviewed if the input or the threshold changes.
+
 ### 5.2 Adding a query
 
 Save the `.boa` file in `queries/` and add an entry to `jobs.yaml`:
@@ -246,4 +254,7 @@ The script submits each query exactly as written. Query 2 will depend on the out
 | `scripts/` | Script that runs the Boa jobs |
 | `data/raw/` | Outputs downloaded from Boa (not versioned because of their size) |
 | `analysis/` | Python analysis scripts |
+| `results/` | Result tables (CSV) |
+| `figures/` | Figures |
+| `RESULTS.md` | Results and their interpretation |
 | `screenshots/` | Evidence from each phase |

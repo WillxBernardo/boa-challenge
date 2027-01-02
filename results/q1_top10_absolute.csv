@@ -1,0 +1,11 @@
+project_url,fix_commits,total_commits,fix_rate
+https://github.com/mdoninger/org.eclipse.mylyn.tasks,7055,8141,0.8666
+https://github.com/aldaris/opensso,6872,8240,0.8340
+https://github.com/spingel/org.eclipse.mylyn.tasks,6794,7862,0.8642
+https://github.com/gluster/glusterfs,5642,6299,0.8957
+https://github.com/lpabon/glusterfs,5583,6238,0.8950
+https://github.com/vbellur/glusterfs-objcount,5239,5884,0.8904
+https://github.com/HidemotoNakada/cassandra-udf,5212,9133,0.5707
+https://github.com/AsherBond/snap-shot-glusterfs,5205,5844,0.8907
+https://github.com/eclipse/eclipse.jdt.debug,5175,9054,0.5716
+https://github.com/dava/dava.framework,5138,14969,0.3432

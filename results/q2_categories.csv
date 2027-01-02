@@ -1,0 +1,10 @@
+category,fix_commits,share_of_fixes
+crash_exception,168064,0.0334
+lint_style,152876,0.0304
+null_pointer,139234,0.0277
+concurrency,99047,0.0197
+security,63118,0.0126
+performance,55255,0.0110
+memory_leak,43656,0.0087
+buffer_overflow,20264,0.0040
+injection,3892,0.0008
