@@ -2,13 +2,13 @@
 
 This repository documents a study of commits that fix bugs, vulnerabilities and issues in open-source Java projects. The data is mined with [Boa](https://boalang.org), a language and infrastructure for analyzing software repositories at scale. This document records the methodology, the decisions behind it, the evidence collected and the known limitations. It is updated as each phase is completed.
 
-**Current status:** Phase 0 (dataset selection) and Part A of Phase 1 (commit counts per project) are complete.
+**Current status:** Phase 0 (dataset selection) and Phase 1 (commit counts per project and problem categories) are complete.
 
 | Phase | Description | Status |
 | --- | --- | --- |
 | 0 | Dataset validation and selection | Complete |
 | 1A | Total and fixing commits per project (Query 1, ranking) | Complete |
-| 1B | Message categories (Query 1, taxonomy) | Pending |
+| 1B | Message categories (Query 1, taxonomy) | Complete |
 | 2 | CFG extraction for the selected projects (Query 2) | Pending |
 | 3 | Statistical analysis and figures | Pending |
 | 4 | Slide deck | Pending |
@@ -108,7 +108,7 @@ The guard `def(node.log)` skips commits without a message. The word boundary (`\
 
 Extraction is divided into two queries, so that the costly CFG computation is limited to selected projects:
 
-1. **Query 1, all projects, full version:** the ranking part (Section 2.3) is complete and supports RQ1. The taxonomy part, still to be written, will categorize the messages for RQ5.
+1. **Query 1, all projects, full version:** complete. The ranking part (Section 2.3) supports RQ1. The taxonomy part, [`queries/common_categories.boa`](queries/common_categories.boa), supports RQ5: it assigns each fixing commit to every problem category whose keywords appear in its message, and counts the commits that match none.
 2. **Query 2, top-ranked projects from Query 1:** serializes the CFG of each method in the Java files modified by fixing commits. It also samples non-fixing commits as a control group for RQ4.
 
 Projects selected from the full version may be absent from the medium version. Their availability will be checked before the version for the final run of Query 2 is confirmed.
@@ -132,11 +132,34 @@ The output was checked for consistency: every line was parsed, no project is dup
 
 The top 10 is not reported yet because the raw ranking appears to contain several copies of the same software. For example, four of its first ten entries are GlusterFS repositories and two are Mylyn Tasks repositories, with similar counts. Forks and mirrors need to be handled before RQ1 is answered.
 
+### 3.2 Problem categories (Phase 1, Part B)
+
+Job 113479 ran on the full version and finished in 38 seconds ([screenshot](screenshots/ranking/02_common_categories.png)). Its counts per project are identical to those of the ranking query.
+
+| Category | Fixing commits | Share of all fixing commits |
+| --- | --- | --- |
+| Crash or exception | 168,064 | 3.3% |
+| Lint and style | 152,876 | 3.0% |
+| Null pointer | 139,234 | 2.8% |
+| Concurrency | 99,047 | 2.0% |
+| Security | 63,118 | 1.3% |
+| Performance | 55,255 | 1.1% |
+| Memory leak | 43,656 | 0.9% |
+| Buffer overflow | 20,264 | 0.4% |
+| Injection | 3,892 | 0.1% |
+| **At least one category** | **693,717** | **13.8%** |
+| **No category** | **4,330,986** | **86.2%** |
+
+A commit may belong to more than one category, so the category counts add up to more than the number of categorized commits.
+
+Most fixing commits match no category. The table therefore ranks the problems that are named explicitly in commit messages, not the problems in all fixes.
+
 ## 4. Limitations and threats to validity
 
 - **Sampling:** the CFG analysis is planned on the medium version and may not generalize to the full dataset. No result should be generalized to other languages.
 - **Forks and mirrors:** copies of the same software share commits, which inflates the totals and can fill the ranking with repeated projects.
 - **Commit classification:** commit messages are an imperfect indicator of fixes. Some fixes will be missed and some unrelated commits included. Project conventions may also matter: in some of the highest-ranked projects, more than 80% of commits match, which may reflect standard message formats rather than actual fixes.
+- **Problem categories:** 86.2% of fixing commits match no category, and some keywords are broad. For example, "thread" and "exception" may appear in messages that do not describe a concurrency problem or a crash.
 - **Excluded projects:** removing projects that cause `getcfg` to fail may introduce selection bias.
 - **Dataset age:** the selected dataset dates from October 2019 and does not reflect later development.
 
