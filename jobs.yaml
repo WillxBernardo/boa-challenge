@@ -14,3 +14,10 @@ jobs:
     tier: full
     output: data/raw/01_ranking_full.txt
     enabled: true
+
+  - name: common_categories
+    query: queries/common_categories.boa
+    dataset: 2019 October/GitHub
+    tier: full
+    output: data/raw/02_common_categories.txt
+    enabled: true

@@ -1,0 +1,33 @@
+p: Project = input;
+
+count_revisions: output sum[string] of int;
+count_fix:       output sum[string] of int;
+categories:      output sum[string] of int;
+coverage:        output sum[string] of int;
+
+FIX := `\b(bug|fix|patch|issue|error|vulnerab|cve-|npe|overflow|security|buffer|inject|lint)`;
+
+visit(p, visitor {
+    before node: Revision -> {
+        count_revisions[p.project_url] << 1;
+        if (def(node.log)) {
+            msg := lowercase(node.log);
+            if (match(FIX, msg)) {
+                count_fix[p.project_url] << 1;
+                matched := false;
+                if (match(`\b(cve-|vulnerab|security|exploit|xss|csrf)`, msg))      { categories["security"] << 1;        matched = true; }
+                if (match(`\b(sqli|sql inject|command inject|code inject)`, msg))   { categories["injection"] << 1;       matched = true; }
+                if (match(`\b(overflow|buffer overflow)`, msg))                     { categories["buffer_overflow"] << 1; matched = true; }
+                if (match(`\b(npe|nullpointer|null pointer|null check)`, msg))      { categories["null_pointer"] << 1;    matched = true; }
+                if (match(`\b(memory leak|leak|out of memory|oom)`, msg))           { categories["memory_leak"] << 1;     matched = true; }
+                if (match(`\b(crash|exception)`, msg))                              { categories["crash_exception"] << 1; matched = true; }
+                if (match(`\b(race|deadlock|concurren|thread)`, msg))               { categories["concurrency"] << 1;     matched = true; }
+                if (match(`\b(lint|typo|whitespace|indent|reformat|formatting)`, msg)) { categories["lint_style"] << 1;   matched = true; }
+                if (match(`\b(performance|slow|timeout|latency)`, msg))             { categories["performance"] << 1;     matched = true; }
+                if (matched) coverage["categorized"] << 1;
+                else         coverage["uncategorized"] << 1;
+            }
+        }
+        stop;
+    }
+});
